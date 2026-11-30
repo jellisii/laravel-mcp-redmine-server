@@ -178,6 +178,7 @@ The `mcp` service uses `REDMINE_BASE_URL=http://redmine:3000` to reach Redmine o
 | `get-issue-priorities-tool` | Yes | List issue priorities with default flag |
 | `get-time-entry-activities-tool` | Yes | List time entry activity types |
 | `get-users-tool` | Yes | List all active users with IDs (requires admin key) |
+| `get-project-members-tool` | Yes | Members of a project with user IDs and roles (no admin key needed) |
 | `get-issue-tool` | Yes | Full issue details + change history |
 | `get-my-times-tool` | Yes | Time entries for a user in a date range |
 | `get-assigned-issues-tool` | Yes | Open issues assigned to a user |
@@ -201,6 +202,7 @@ Redmine list endpoints return at most 100 records per request. Tools that expose
 | Tool | Default limit | Pagination params |
 |---|---|---|
 | `get-users-tool` | 100 | `offset`, `limit` |
+| `get-project-members-tool` | 100 | `offset`, `limit` |
 | `get-projects-tool` | 100 | `offset`, `limit` |
 | `get-my-times-tool` | 100 | `offset`, `limit` |
 | `get-assigned-issues-tool` | 25 | `offset`, `limit` |

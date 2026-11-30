@@ -14,6 +14,7 @@ use App\Mcp\Tools\GetIssueStatusesTool;
 use App\Mcp\Tools\GetIssueTool;
 use App\Mcp\Tools\GetMyTimesTool;
 use App\Mcp\Tools\GetProjectIssuesTool;
+use App\Mcp\Tools\GetProjectMembersTool;
 use App\Mcp\Tools\GetProjectsTool;
 use App\Mcp\Tools\GetTimeEntryActivitiesTool;
 use App\Mcp\Tools\GetTrackersTool;
@@ -45,6 +46,7 @@ final class RedmineServer extends Server
         GetIssuePrioritiesTool::class,
         GetTimeEntryActivitiesTool::class,
         GetUsersTool::class,
+        GetProjectMembersTool::class,
         GetIssueTool::class,
         LogTimeTool::class,
         GetMyTimesTool::class,
