@@ -195,6 +195,9 @@ All tools that accept `redmine_user_id` resolve it automatically when omitted: f
 | `update-issue-tool` | No | Add a note and/or reassign an issue |
 | `delete-issue-tool` | No | Permanently delete an issue (irreversible) |
 | `delete-time-entry-tool` | No | Permanently delete a time entry (irreversible) |
+| `get-issue-relations-tool` | Yes | Relations of an issue (blocks, precedes, …) with relation IDs |
+| `create-issue-relation-tool` | No | Relate two issues |
+| `delete-issue-relation-tool` | No | Remove a relation between two issues |
 
 Call the reference tools (`get-trackers-tool`, `get-issue-priorities-tool`, `get-issue-statuses-tool`, `get-time-entry-activities-tool`) before using IDs in mutating tools — Redmine instance IDs are not portable across installations.
 
@@ -295,6 +298,27 @@ At least one of `notes` or `assigned_to_id` is required.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `time_entry_id` | integer | Yes | Redmine time entry ID to permanently delete. `get-my-times-tool` prints it as `ID:<n>`. |
+
+#### `get-issue-relations-tool`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `issue_id` | integer | Yes | Redmine issue number |
+
+#### `create-issue-relation-tool`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `issue_id` | integer | Yes | Issue the relation starts from |
+| `issue_to_id` | integer | Yes | Issue the relation points to |
+| `relation_type` | string | Yes | `relates`, `duplicates`, `duplicated`, `blocks`, `blocked`, `precedes`, `follows`, `copied_to`, `copied_from`. Read as "`issue_id` blocks `issue_to_id`". |
+| `delay` | integer | No | Days between the issues. Only for `precedes` and `follows`. |
+
+#### `delete-issue-relation-tool`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `relation_id` | integer | Yes | Relation ID from `get-issue-relations-tool` (not an issue number) |
 
 #### `get-project-issues-tool`
 

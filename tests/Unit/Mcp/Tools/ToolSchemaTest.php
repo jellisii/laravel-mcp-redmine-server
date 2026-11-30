@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use App\Mcp\Tools\CheckUnloggedUsersTool;
+use App\Mcp\Tools\CreateIssueRelationTool;
 use App\Mcp\Tools\CreateIssueTool;
+use App\Mcp\Tools\DeleteIssueRelationTool;
 use App\Mcp\Tools\GetAssignedIssuesTool;
 use App\Mcp\Tools\GetIssuePrioritiesTool;
+use App\Mcp\Tools\GetIssueRelationsTool;
 use App\Mcp\Tools\GetIssueStatusesTool;
 use App\Mcp\Tools\GetIssueTool;
 use App\Mcp\Tools\GetMyTimesTool;
@@ -33,6 +36,9 @@ dataset('toolsWithSchema', [
     'CheckUnloggedUsersTool' => CheckUnloggedUsersTool::class,
     'GetUsersTool' => GetUsersTool::class,
     'GetProjectsTool' => GetProjectsTool::class,
+    'GetIssueRelationsTool' => GetIssueRelationsTool::class,
+    'CreateIssueRelationTool' => CreateIssueRelationTool::class,
+    'DeleteIssueRelationTool' => DeleteIssueRelationTool::class,
 ]);
 
 dataset('toolsWithoutSchema', [

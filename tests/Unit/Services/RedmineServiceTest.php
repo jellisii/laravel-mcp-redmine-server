@@ -478,3 +478,58 @@ it('throws when project memberships are forbidden', function (): void {
     expect(fn () => $this->service->getProjectMemberships(3))
         ->toThrow(RuntimeException::class, 'getProjectMemberships');
 });
+
+it('retrieves the relations of an issue', function (): void {
+    Http::fake([
+        'redmine.test/issues/10/relations.json' => Http::response(['relations' => [
+            ['id' => 7, 'issue_id' => 10, 'issue_to_id' => 12, 'relation_type' => 'blocks'],
+        ]], 200),
+    ]);
+
+    $relations = $this->service->getIssueRelations(10);
+
+    expect($relations)->toHaveCount(1)
+        ->and($relations[0]['id'])->toBe(7);
+});
+
+it('throws when listing relations of a non-existent issue', function (): void {
+    Http::fake([
+        'redmine.test/issues/999/relations.json' => Http::response(null, 404),
+    ]);
+
+    expect(fn () => $this->service->getIssueRelations(999))
+        ->toThrow(RuntimeException::class, 'Issue #999 not found');
+});
+
+it('creates an issue relation without a delay unless one is given', function (): void {
+    Http::fake([
+        'redmine.test/issues/10/relations.json' => Http::response(['relation' => ['id' => 7]], 201),
+    ]);
+
+    $relation = $this->service->createIssueRelation(10, 12, 'relates');
+
+    expect($relation['id'])->toBe(7);
+
+    Http::assertSent(fn ($req): bool => $req->method() === 'POST'
+        && $req['relation'] === ['issue_to_id' => 12, 'relation_type' => 'relates']);
+});
+
+it('deletes an issue relation', function (): void {
+    Http::fake([
+        'redmine.test/relations/7.json' => Http::response(null, 204),
+    ]);
+
+    $this->service->deleteIssueRelation(7);
+
+    Http::assertSent(fn ($req): bool => $req->method() === 'DELETE'
+        && str_ends_with((string) $req->url(), '/relations/7.json'));
+});
+
+it('throws when deleting a non-existent relation', function (): void {
+    Http::fake([
+        'redmine.test/relations/999.json' => Http::response(null, 404),
+    ]);
+
+    expect(fn () => $this->service->deleteIssueRelation(999))
+        ->toThrow(RuntimeException::class, 'Relation #999 not found');
+});
