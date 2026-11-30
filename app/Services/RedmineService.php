@@ -356,6 +356,61 @@ final readonly class RedmineService extends AbstractHttpService
     }
 
     /**
+     * Lists every relation the issue takes part in, on either side.
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws ConnectionException
+     * @throws RuntimeException
+     */
+    public function getIssueRelations(int $issueId): array
+    {
+        $response = $this->get(sprintf('/issues/%d/relations.json', $issueId));
+
+        throw_if($response->status() === 404, RuntimeException::class, sprintf('getIssueRelations: Issue #%d not found.', $issueId));
+        $this->assertSuccessful(__FUNCTION__, $response);
+
+        return $this->jsonList($response, 'relations');
+    }
+
+    /**
+     * @return array<string, mixed>
+     *
+     * @throws ConnectionException
+     * @throws RuntimeException
+     */
+    public function createIssueRelation(int $issueId, int $issueToId, string $relationType, ?int $delay = null): array
+    {
+        $relation = [
+            'issue_to_id' => $issueToId,
+            'relation_type' => $relationType,
+        ];
+
+        if ($delay !== null) {
+            $relation['delay'] = $delay;
+        }
+
+        $response = $this->post(sprintf('/issues/%d/relations.json', $issueId), ['relation' => $relation]);
+
+        throw_if($response->status() === 404, RuntimeException::class, sprintf('createIssueRelation: Issue #%d not found.', $issueId));
+        $this->assertSuccessful(__FUNCTION__, $response);
+
+        return $this->jsonObject($response, 'relation');
+    }
+
+    /**
+     * @throws ConnectionException
+     * @throws RuntimeException
+     */
+    public function deleteIssueRelation(int $relationId): void
+    {
+        $response = $this->delete(sprintf('/relations/%d.json', $relationId));
+
+        throw_if($response->status() === 404, RuntimeException::class, sprintf('deleteIssueRelation: Relation #%d not found.', $relationId));
+        $this->assertSuccessful(__FUNCTION__, $response);
+    }
+
+    /**
      * @return array<string, mixed>
      *
      * @throws ConnectionException

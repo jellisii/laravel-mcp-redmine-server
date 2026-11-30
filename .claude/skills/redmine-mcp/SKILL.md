@@ -2,7 +2,7 @@
 
 ## When to activate this skill
 
-Activate whenever you need to interact with Redmine: create or delete issues, delete time entries, update statuses, log time, list projects or users, or check time-tracking compliance.
+Activate whenever you need to interact with Redmine: create or delete issues, delete time entries, update statuses, manage issue relations, log time, list projects or users, or check time-tracking compliance.
 
 ---
 
@@ -44,6 +44,9 @@ As an alternative to `X-Redmine-API-Key`, you can authenticate with Redmine cred
 | `create-issue-tool` | Create a new issue in a project. |
 | `update-issue-status-tool` | Change an issue's status. |
 | `delete-issue-tool` | Permanently delete an issue. **Irreversible — always confirm with the user first.** |
+| `get-issue-relations-tool` | List an issue's relations with their relation IDs. |
+| `create-issue-relation-tool` | Relate two issues. `relation_type` reads as "`issue_id` blocks `issue_to_id`"; `delay` only for `precedes`/`follows`. |
+| `delete-issue-relation-tool` | Remove a relation by its relation ID (not an issue number). The issues themselves are unchanged. |
 
 ### Time Tracking
 
@@ -69,6 +72,7 @@ Redmine tools require integer IDs, not names. Resolve them with discovery tools 
 | `create-issue-tool` with `assigned_to_id` | verify the assignee is a project member — see **Assignee validation** below |
 | `delete-issue-tool` | `get-issue-tool` (confirm the issue exists and user approves deletion) |
 | `delete-time-entry-tool` | `get-my-times-tool` (find the entry ID and get user approval before deleting) |
+| `delete-issue-relation-tool` | `get-issue-relations-tool` (find the relation ID and get user approval before deleting) |
 
 ---
 
@@ -122,6 +126,15 @@ get-my-times-tool           → drill into a specific user's entries for context
 get-my-times-tool           → find the entry ID (shown as ID:<n>)
 [user confirms]
 delete-time-entry-tool      → permanently delete the entry
+```
+
+### 7. Relate or unrelate issues
+
+```
+get-issue-relations-tool    → see existing relations (and relation IDs) on the issue
+[user confirms the change]
+create-issue-relation-tool  → e.g. issue_id=10, relation_type=blocks, issue_to_id=12
+delete-issue-relation-tool  → remove a relation by its relation ID
 ```
 
 ---

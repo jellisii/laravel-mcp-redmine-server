@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\CheckUnloggedUsersTool;
+use App\Mcp\Tools\CreateIssueRelationTool;
 use App\Mcp\Tools\CreateIssueTool;
+use App\Mcp\Tools\DeleteIssueRelationTool;
 use App\Mcp\Tools\DeleteIssueTool;
 use App\Mcp\Tools\DeleteTimeEntryTool;
 use App\Mcp\Tools\GetAssignedIssuesTool;
 use App\Mcp\Tools\GetIssuePrioritiesTool;
+use App\Mcp\Tools\GetIssueRelationsTool;
 use App\Mcp\Tools\GetIssueStatusesTool;
 use App\Mcp\Tools\GetIssueTool;
 use App\Mcp\Tools\GetMyTimesTool;
@@ -45,6 +48,7 @@ final class RedmineServer extends Server
         GetTimeEntryActivitiesTool::class,
         GetUsersTool::class,
         GetIssueTool::class,
+        GetIssueRelationsTool::class,
         LogTimeTool::class,
         GetMyTimesTool::class,
         GetAssignedIssuesTool::class,
@@ -52,6 +56,8 @@ final class RedmineServer extends Server
         UpdateIssueStatusTool::class,
         DeleteIssueTool::class,
         DeleteTimeEntryTool::class,
+        CreateIssueRelationTool::class,
+        DeleteIssueRelationTool::class,
         GetProjectIssuesTool::class,
         CheckUnloggedUsersTool::class,
     ];

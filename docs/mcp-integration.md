@@ -185,6 +185,9 @@ The `mcp` service uses `REDMINE_BASE_URL=http://redmine:3000` to reach Redmine o
 | `log-time-tool` | No | Log work time on an issue |
 | `create-issue-tool` | No | Create a new issue |
 | `update-issue-status-tool` | No | Change issue status |
+| `get-issue-relations-tool` | Yes | Relations of an issue with relation IDs |
+| `create-issue-relation-tool` | No | Relate two issues (blocks, precedes, …) |
+| `delete-issue-relation-tool` | No | Remove a relation between two issues |
 | `check-unlogged-users-tool` | Yes | Find users with no time entries on a date |
 
 Call the reference tools before using IDs in mutating tools — Redmine instance IDs are not portable across installations.
