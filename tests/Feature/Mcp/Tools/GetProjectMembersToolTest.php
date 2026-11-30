@@ -48,6 +48,29 @@ it('labels group memberships', function (): void {
         ->and($response->content()->toArray()['text'])->toContain('#20  QA Team (group)  — Reporter');
 });
 
+it('skips memberships that have neither a user nor a group', function (): void {
+    Http::fake([
+        'redmine.test/projects/3/memberships.json*' => Http::response([
+            'memberships' => [
+                ['id' => 1, 'user' => ['id' => 5, 'name' => 'Alice Smith'], 'roles' => [['id' => 4, 'name' => 'Developer']]],
+                ['id' => 2, 'roles' => [['id' => 4, 'name' => 'Developer']]],
+            ],
+            'total_count' => 2,
+        ], 200),
+    ]);
+
+    $response = new GetProjectMembersTool()->handle(new Request(['project_id' => 3]), new RedmineService);
+
+    $memberLines = array_filter(
+        explode("\n", (string) $response->content()->toArray()['text']),
+        fn (string $line): bool => str_starts_with($line, '•'),
+    );
+
+    expect($response->isError())->toBeFalse()
+        ->and($memberLines)->toHaveCount(1)
+        ->and(implode("\n", $memberLines))->toContain('#5  Alice Smith  — Developer');
+});
+
 it('shows pagination hint when more members exist', function (): void {
     Http::fake([
         'redmine.test/projects/3/memberships.json*' => Http::response([
