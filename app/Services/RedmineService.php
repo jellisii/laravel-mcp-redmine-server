@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 final readonly class RedmineService extends AbstractHttpService
@@ -498,5 +500,48 @@ final readonly class RedmineService extends AbstractHttpService
     protected function apiLogChannel(): string
     {
         return 'redmine';
+    }
+
+    protected function requestCompleted(CompletedHttpRequest $request): void
+    {
+        if (! RedmineRequestLog::isEnabled()) {
+            return;
+        }
+
+        new RedmineRequestLog()->record($request, $this->baseUrl, $this->apiKeyOwnerId());
+    }
+
+    /**
+     * The id of the Redmine user the configured credentials belong to, cached
+     * for a day. Fetched directly rather than through {@see get()} so the
+     * lookup is not itself logged. A failed lookup is not cached, and yields null.
+     */
+    private function apiKeyOwnerId(): ?int
+    {
+        $credentialsHash = hash('sha256', implode("\0", [$this->baseUrl, $this->apiKey, $this->username, $this->password]));
+        $cacheKey = 'redmine-request-log:api-key-owner-id:'.$credentialsHash;
+
+        $cachedOwnerId = Cache::get($cacheKey);
+
+        if (is_int($cachedOwnerId)) {
+            return $cachedOwnerId;
+        }
+
+        try {
+            $response = Http::timeout(10)->withHeaders($this->apiHeaders())->acceptJson()
+                ->get($this->baseUrl.'/users/current.json');
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        $ownerId = $response->json('user.id');
+
+        if (! $response->successful() || ! is_int($ownerId)) {
+            return null;
+        }
+
+        Cache::put($cacheKey, $ownerId, now()->addDay());
+
+        return $ownerId;
     }
 }

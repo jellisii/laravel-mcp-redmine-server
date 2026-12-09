@@ -50,6 +50,33 @@ php artisan mcp:create-token
 
 The command prints a 64-character token — copy it to `.env` and to your MCP client config.
 
+### Optional: request log
+
+The server can record every request it sends to Redmine in a database: time, method, path, GET query parameters, HTTP status, duration, the MCP tool that made it, and the id of the Redmine user who owns the API key. Request bodies are never stored. It is off by default.
+
+```dotenv
+REDMINE_REQUEST_LOG_ENABLED=true
+# Days to keep rows; pruned daily by the scheduler (php artisan schedule:run)
+REDMINE_REQUEST_LOG_RETENTION_DAYS=90
+```
+
+Then create the table (an SQLite file at `database/redmine_request_log.sqlite` by default):
+
+```bash
+php artisan migrate --database=redmine_request_log
+```
+
+Old rows are removed by `php artisan model:prune`, which the scheduler runs daily. Without a scheduler (for example a stdio server), run it yourself or from cron.
+
+To collect logs from several servers in one database, point each at a shared connection and give each a name:
+
+```dotenv
+REDMINE_REQUEST_LOG_CONNECTION=mysql   # any connection in config/database.php
+REDMINE_REQUEST_LOG_INSTANCE=team-a    # defaults to the host name
+```
+
+and run `php artisan migrate --database=mysql` once.
+
 ---
 
 ## Transports
@@ -384,10 +411,16 @@ app/
       *.php                         — one file per tool
   Services/
     AbstractHttpService.php         — base HTTP client (get/post/put/delete, error handling, JSON helpers)
+    CompletedHttpRequest.php        — method, path, status and duration of one sent request
+    RedmineRequestLog.php           — optional database log of Redmine requests
     RedmineService.php              — Redmine REST API client
+  Models/
+    RedmineRequest.php              — request log row, pruned after REDMINE_REQUEST_LOG_RETENTION_DAYS
 config/
   mcp.php                           — MCP_AUTH_TOKEN
-  redmine.php                       — REDMINE_BASE_URL, REDMINE_API_KEY, REDMINE_DEFAULT_USER_ID, REDMINE_MCP_EXTRA_INSTRUCTIONS
+  redmine.php                       — REDMINE_BASE_URL, REDMINE_API_KEY, REDMINE_DEFAULT_USER_ID, REDMINE_MCP_EXTRA_INSTRUCTIONS, REDMINE_REQUEST_LOG_*
+database/
+  migrations/                       — redmine_requests table (request log only)
 routes/
   ai.php                            — Mcp::web() and Mcp::local() registration
 ```

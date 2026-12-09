@@ -22,16 +22,18 @@ abstract readonly class AbstractHttpService
     abstract protected function apiLogChannel(): string;
 
     /**
+     * Called once for every request sent, whether or not it got a response.
+     */
+    abstract protected function requestCompleted(CompletedHttpRequest $request): void;
+
+    /**
      * @param  array<string, mixed>  $params
      *
      * @throws ConnectionException
      */
     protected function get(string $path, array $params = []): Response
     {
-        $this->logRequest('GET', $path, $params);
-
-        return Http::timeout(10)->withHeaders($this->apiHeaders())->acceptJson()
-            ->get($this->apiBaseUrl().$path, $params);
+        return $this->send('GET', $path, $params, ['query' => $params]);
     }
 
     /**
@@ -41,10 +43,7 @@ abstract readonly class AbstractHttpService
      */
     protected function post(string $path, array $body = []): Response
     {
-        $this->logRequest('POST', $path, $body);
-
-        return Http::timeout(10)->withHeaders($this->apiHeaders())->acceptJson()
-            ->post($this->apiBaseUrl().$path, $body);
+        return $this->send('POST', $path, [], ['json' => $body]);
     }
 
     /**
@@ -54,10 +53,7 @@ abstract readonly class AbstractHttpService
      */
     protected function put(string $path, array $body = []): Response
     {
-        $this->logRequest('PUT', $path, $body);
-
-        return Http::timeout(10)->withHeaders($this->apiHeaders())->acceptJson()
-            ->put($this->apiBaseUrl().$path, $body);
+        return $this->send('PUT', $path, [], ['json' => $body]);
     }
 
     /**
@@ -65,10 +61,7 @@ abstract readonly class AbstractHttpService
      */
     protected function delete(string $path): Response
     {
-        $this->logRequest('DELETE', $path);
-
-        return Http::timeout(10)->withHeaders($this->apiHeaders())->acceptJson()
-            ->delete($this->apiBaseUrl().$path);
+        return $this->send('DELETE', $path, [], []);
     }
 
     /**
@@ -122,16 +115,50 @@ abstract readonly class AbstractHttpService
     }
 
     /**
-     * @param  array<string, mixed>  $params
+     * Sends the request, timing it and reporting it to {@see requestCompleted()}.
+     *
+     * @param  array<string, mixed>  $query  GET query parameters, safe to log. Empty for other methods,
+     *                                       because POST/PUT bodies may hold descriptions, comments
+     *                                       and user information and must never be logged.
+     * @param  array<string, mixed>  $options  Options for the HTTP client (query string or JSON body).
+     *
+     * @throws ConnectionException
      */
-    private function logRequest(string $method, string $path, array $params = []): void
+    private function send(string $method, string $path, array $query, array $options): Response
     {
-        // Only include query params for GET requests; POST/PUT bodies may contain
-        // sensitive data (descriptions, comments, user information) and must not
-        // be logged even at debug level.
-        Log::channel($this->apiLogChannel())->debug(
-            sprintf('%s %s', $method, $path),
-            $method === 'GET' ? $params : [],
-        );
+        Log::channel($this->apiLogChannel())->debug(sprintf('%s %s', $method, $path), $query);
+
+        $startedAt = hrtime(true);
+
+        try {
+            $response = Http::timeout(10)->withHeaders($this->apiHeaders())->acceptJson()
+                ->send($method, $this->apiBaseUrl().$path, $options);
+        } catch (ConnectionException $connectionException) {
+            $this->requestCompleted(new CompletedHttpRequest(
+                method: $method,
+                path: $path,
+                query: $query,
+                status: null,
+                durationMs: $this->millisecondsSince($startedAt),
+                error: $connectionException->getMessage(),
+            ));
+
+            throw $connectionException;
+        }
+
+        $this->requestCompleted(new CompletedHttpRequest(
+            method: $method,
+            path: $path,
+            query: $query,
+            status: $response->status(),
+            durationMs: $this->millisecondsSince($startedAt),
+        ));
+
+        return $response;
+    }
+
+    private function millisecondsSince(int $startedAtNanoseconds): int
+    {
+        return intdiv(hrtime(true) - $startedAtNanoseconds, 1_000_000);
     }
 }
