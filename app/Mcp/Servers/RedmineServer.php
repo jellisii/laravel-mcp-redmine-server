@@ -25,11 +25,15 @@ use App\Mcp\Tools\GetUsersTool;
 use App\Mcp\Tools\LogTimeTool;
 use App\Mcp\Tools\UpdateIssueStatusTool;
 use App\Mcp\Tools\UpdateIssueTool;
+use App\Services\RedmineRequestLog;
+use Illuminate\Support\Facades\Context;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 use Laravel\Mcp\Server\ServerContext;
+use Laravel\Mcp\Transport\JsonRpcRequest;
+use Laravel\Mcp\Transport\JsonRpcResponse;
 
 #[Name('Redmine PM Server')]
 #[Version('1.0.0')]
@@ -83,5 +87,26 @@ final class RedmineServer extends Server
         $context->instructions = mb_rtrim($context->instructions)."\n\n".mb_trim($extraInstructions);
 
         return $context;
+    }
+
+    /**
+     * Run tool calls with the tool's name in hidden context, so the Redmine
+     * requests a tool makes can be attributed to it in the request log.
+     *
+     * @return iterable<JsonRpcResponse>|JsonRpcResponse
+     */
+    protected function runMethodHandle(JsonRpcRequest $request, ServerContext $context): iterable|JsonRpcResponse
+    {
+        if ($request->method !== 'tools/call') {
+            return parent::runMethodHandle($request, $context);
+        }
+
+        Context::addHidden(RedmineRequestLog::MCP_TOOL_CONTEXT_KEY, $request->get('name'));
+
+        try {
+            return parent::runMethodHandle($request, $context);
+        } finally {
+            Context::forgetHidden(RedmineRequestLog::MCP_TOOL_CONTEXT_KEY);
+        }
     }
 }

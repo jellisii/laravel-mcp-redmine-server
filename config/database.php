@@ -46,6 +46,18 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        'redmine_request_log' => [
+            'driver' => 'sqlite',
+            'url' => env('REDMINE_REQUEST_LOG_DB_URL'),
+            'database' => env('REDMINE_REQUEST_LOG_DB_DATABASE', database_path('redmine_request_log.sqlite')),
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+            'busy_timeout' => 5000,
+            'journal_mode' => 'wal',
+            'synchronous' => null,
+            'transaction_mode' => 'DEFERRED',
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),
