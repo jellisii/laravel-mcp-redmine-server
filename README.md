@@ -60,11 +60,14 @@ REDMINE_REQUEST_LOG_ENABLED=true
 REDMINE_REQUEST_LOG_RETENTION_DAYS=90
 ```
 
-Then create the table (an SQLite file at `database/redmine_request_log.sqlite` by default):
+Then create the SQLite file (the default store) and the table:
 
 ```bash
+touch database/redmine_request_log.sqlite
 php artisan migrate --database=redmine_request_log
 ```
+
+The PHP that runs the server needs the SQLite PDO driver (`pdo_sqlite`, e.g. the `php8.4-sqlite3` package).
 
 Old rows are removed by `php artisan model:prune`, which the scheduler runs daily. Without a scheduler (for example a stdio server), run it yourself or from cron.
 
