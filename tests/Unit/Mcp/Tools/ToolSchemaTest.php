@@ -7,6 +7,7 @@ use App\Mcp\Tools\CreateIssueRelationTool;
 use App\Mcp\Tools\CreateIssueTool;
 use App\Mcp\Tools\DeleteIssueRelationTool;
 use App\Mcp\Tools\GetAssignedIssuesTool;
+use App\Mcp\Tools\GetAttachmentTool;
 use App\Mcp\Tools\GetIssuePrioritiesTool;
 use App\Mcp\Tools\GetIssueRelationsTool;
 use App\Mcp\Tools\GetIssueStatusesTool;
@@ -29,6 +30,7 @@ dataset('toolsWithSchema', [
     'GetMyTimesTool' => GetMyTimesTool::class,
     'GetAssignedIssuesTool' => GetAssignedIssuesTool::class,
     'GetIssueTool' => GetIssueTool::class,
+    'GetAttachmentTool' => GetAttachmentTool::class,
     'CreateIssueTool' => CreateIssueTool::class,
     'UpdateIssueStatusTool' => UpdateIssueStatusTool::class,
     'UpdateIssueTool' => UpdateIssueTool::class,

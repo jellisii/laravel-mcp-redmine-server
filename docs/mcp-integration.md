@@ -180,7 +180,8 @@ The `mcp` service uses `REDMINE_BASE_URL=http://redmine:3000` to reach Redmine o
 | `get-users-tool` | Yes | List all active users with IDs (requires admin key) |
 | `get-project-members-tool` | Yes | Members of a project with user IDs and roles (no admin key needed) |
 | `get-project-versions-tool` | Yes | Milestones (Redmine target versions) available to a project |
-| `get-issue-tool` | Yes | Full issue details, tracker, milestone + change history |
+| `get-issue-tool` | Yes | Full issue details, tracker, milestone, attached files + change history |
+| `get-attachment-tool` | Yes | Contents of an attached text file or image |
 | `get-my-times-tool` | Yes | Time entries for a user in a date range |
 | `get-assigned-issues-tool` | Yes | Open issues assigned to a user |
 | `get-project-issues-tool` | Yes | Issues in a project with optional filters |

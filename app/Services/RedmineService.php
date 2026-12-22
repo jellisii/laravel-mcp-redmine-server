@@ -377,17 +377,63 @@ final readonly class RedmineService extends AbstractHttpService
      * @throws ConnectionException
      * @throws RuntimeException
      */
-    public function getIssue(int $issueId, bool $withJournals = false): array
+    public function getIssue(int $issueId, bool $withJournals = false, bool $withAttachments = false): array
     {
+        $includes = [];
+
+        if ($withJournals) {
+            $includes[] = 'journals';
+        }
+
+        if ($withAttachments) {
+            $includes[] = 'attachments';
+        }
+
         $response = $this->get(
             sprintf('/issues/%d.json', $issueId),
-            $withJournals ? ['include' => 'journals'] : [],
+            $includes === [] ? [] : ['include' => implode(',', $includes)],
         );
 
         throw_if($response->status() === 404, RuntimeException::class, sprintf('getIssue: Issue #%d not found.', $issueId));
         $this->assertSuccessful(__FUNCTION__, $response);
 
         return $this->jsonObject($response, 'issue');
+    }
+
+    /**
+     * An attachment's details (filename, size, type), without its contents.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ConnectionException
+     * @throws RuntimeException
+     */
+    public function getAttachment(int $attachmentId): array
+    {
+        $response = $this->get(sprintf('/attachments/%d.json', $attachmentId));
+
+        throw_if($response->status() === 404, RuntimeException::class, sprintf('getAttachment: Attachment #%d not found.', $attachmentId));
+        $this->assertSuccessful(__FUNCTION__, $response);
+
+        return $this->jsonObject($response, 'attachment');
+    }
+
+    /**
+     * An attachment's raw contents. The URL is built from the ID instead of
+     * using the attachment's content_url, so the API key only ever goes to the
+     * configured Redmine server.
+     *
+     * @throws ConnectionException
+     * @throws RuntimeException
+     */
+    public function downloadAttachment(int $attachmentId): string
+    {
+        $response = $this->get(sprintf('/attachments/download/%d', $attachmentId));
+
+        throw_if($response->status() === 404, RuntimeException::class, sprintf('downloadAttachment: Attachment #%d not found.', $attachmentId));
+        $this->assertSuccessful(__FUNCTION__, $response);
+
+        return $response->body();
     }
 
     /**

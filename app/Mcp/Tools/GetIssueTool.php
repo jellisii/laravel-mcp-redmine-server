@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Mcp\Concerns\FetchesRedminePages;
+use App\Mcp\Concerns\FormatsAttachments;
 use App\Mcp\Concerns\FormatsIssueReferences;
 use App\Services\RedmineService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -15,11 +16,12 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use RuntimeException;
 
-#[Description('Get full details of a Redmine issue, including its tracker, milestone (target version) and change history (journals).')]
+#[Description('Get full details of a Redmine issue, including its tracker, milestone (target version), attached files and change history (journals). Use get-attachment-tool to read an attached file.')]
 #[IsReadOnly]
 final class GetIssueTool extends Tool
 {
     use FetchesRedminePages;
+    use FormatsAttachments;
     use FormatsIssueReferences;
 
     public function handle(Request $request, RedmineService $redmine): Response
@@ -29,7 +31,7 @@ final class GetIssueTool extends Tool
                 'issue_id' => ['required', 'integer', 'min:1'],
             ]);
 
-            $issue = $redmine->getIssue($request->integer('issue_id'), withJournals: true);
+            $issue = $redmine->getIssue($request->integer('issue_id'), withJournals: true, withAttachments: true);
 
             $lines = [
                 sprintf('Issue #%d: %s', $this->intOf($issue['id']), $this->strOf($issue['subject'] ?? '')),
@@ -50,6 +52,18 @@ final class GetIssueTool extends Tool
                 $lines[] = '';
                 $lines[] = 'Description:';
                 $lines[] = $this->strOf($issue['description']);
+            }
+
+            /** @var list<array<string, mixed>> $attachments */
+            $attachments = $issue['attachments'] ?? [];
+
+            if ($attachments !== []) {
+                $lines[] = '';
+                $lines[] = 'Attachments:';
+
+                foreach ($attachments as $attachment) {
+                    $lines[] = '  '.$this->attachmentLabel($attachment);
+                }
             }
 
             /**
