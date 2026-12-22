@@ -27,7 +27,7 @@ As an alternative to `X-Redmine-API-Key`, you can authenticate with Redmine cred
 
 | Tool | Purpose |
 |------|---------|
-| `get-projects-tool` | List all Redmine projects (id, name, identifier). Paginated via `offset`/`limit`. |
+| `get-projects-tool` | List all Redmine projects (id, name, identifier, homepage, custom fields). Paginated via `offset`/`limit`. |
 | `get-trackers-tool` | List tracker types (Bug, Feature, Support, …). |
 | `get-issue-statuses-tool` | List available issue statuses with their IDs. |
 | `get-issue-priorities-tool` | List priority levels with their IDs. |
