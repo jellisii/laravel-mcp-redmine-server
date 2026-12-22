@@ -214,7 +214,8 @@ All tools that accept `redmine_user_id` resolve it automatically when omitted: f
 | `get-time-entry-activities-tool` | Yes | List time entry activity types |
 | `get-users-tool` | Yes | List active users (requires admin key) |
 | `get-project-members-tool` | Yes | Members of a project with user IDs and roles (no admin key needed) |
-| `get-issue-tool` | Yes | Full issue details + change history |
+| `get-project-versions-tool` | Yes | Milestones (Redmine target versions) available to a project |
+| `get-issue-tool` | Yes | Full issue details, tracker, milestone + change history |
 | `get-my-times-tool` | Yes | Time entries for a user in a date range |
 | `get-assigned-issues-tool` | Yes | Open issues assigned to a user |
 | `get-project-issues-tool` | Yes | Issues in a project with filters |
@@ -222,7 +223,7 @@ All tools that accept `redmine_user_id` resolve it automatically when omitted: f
 | `log-time-tool` | No | Log work time on an issue |
 | `create-issue-tool` | No | Create a new issue |
 | `update-issue-status-tool` | No | Change issue status |
-| `update-issue-tool` | No | Add a note and/or reassign an issue |
+| `update-issue-tool` | No | Add a note and/or change an issue's assignee, tracker or milestone |
 | `delete-issue-tool` | No | Permanently delete an issue (irreversible) |
 | `delete-time-entry-tool` | No | Permanently delete a time entry (irreversible) |
 | `get-issue-relations-tool` | Yes | Relations of an issue (blocks, precedes, …) with relation IDs |
@@ -249,6 +250,13 @@ List tools that return more than one page include a pagination hint in the respo
 | `project_id` | integer | Yes | Redmine project ID |
 | `offset` | integer | No | Number of members to skip (default: 0) |
 | `limit` | integer | No | 1–100 (default: 100) |
+
+#### `get-project-versions-tool`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `project_id` | integer | Yes | Redmine project ID |
+| `status` | string | No | `open` / `locked` / `closed` / `all` (default: `open`, the only status issues can be assigned to) |
 
 #### `get-projects-tool`
 
@@ -299,6 +307,7 @@ List tools that return more than one page include a pagination hint in the respo
 | `assigned_to_id` | integer | No | Redmine user ID — use `get-project-members-tool` |
 | `tracker_id` | integer | No | Tracker ID — use `get-trackers-tool` |
 | `priority_id` | integer | No | Priority ID — use `get-issue-priorities-tool` |
+| `fixed_version_id` | integer | No | Milestone (target version) ID — use `get-project-versions-tool` |
 
 #### `update-issue-status-tool`
 
@@ -309,13 +318,15 @@ List tools that return more than one page include a pagination hint in the respo
 
 #### `update-issue-tool`
 
-At least one of `notes` or `assigned_to_id` is required.
+At least one of `notes`, `assigned_to_id`, `tracker_id` or `fixed_version_id` is required.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `issue_id` | integer | Yes | Redmine issue number |
 | `notes` | string | No | Comment to add to the issue history |
 | `assigned_to_id` | integer | No | Redmine user ID — use `get-project-members-tool` |
+| `tracker_id` | integer | No | Tracker ID — use `get-trackers-tool` |
+| `fixed_version_id` | integer | No | Milestone (target version) ID — use `get-project-versions-tool` |
 
 #### `delete-issue-tool`
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Mcp\Concerns\CastsApiData;
+use App\Mcp\Concerns\FormatsIssueReferences;
 use App\Services\RedmineService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -14,11 +14,11 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use RuntimeException;
 
-#[Description('List issues in a Redmine project with optional filters by status or assignee.')]
+#[Description("List issues in a Redmine project, with each issue's tracker and milestone (target version). Optionally filter by status or assignee.")]
 #[IsReadOnly]
 final class GetProjectIssuesTool extends Tool
 {
-    use CastsApiData;
+    use FormatsIssueReferences;
 
     public function handle(Request $request, RedmineService $redmine): Response
     {
@@ -63,8 +63,10 @@ final class GetProjectIssuesTool extends Tool
                 $subject = $this->strOf($issue['subject'] ?? '');
                 $status = $this->strOf(data_get($issue, 'status.name'));
                 $priority = $this->strOf(data_get($issue, 'priority.name'));
+                $tracker = $this->referenceLabel($issue, 'tracker', '—');
+                $milestone = $this->referenceLabel($issue, 'fixed_version', 'None');
                 $assigned = $this->strOf(data_get($issue, 'assigned_to.name'), 'Unassigned');
-                $lines[] = "• #{$id} [{$priority}] {$subject}\n  Status: {$status} | Assigned: {$assigned}";
+                $lines[] = "• #{$id} [{$priority}] {$subject}\n  Status: {$status} | Tracker: {$tracker} | Milestone: {$milestone} | Assigned: {$assigned}";
             }
 
             return Response::text(implode("\n", $lines));

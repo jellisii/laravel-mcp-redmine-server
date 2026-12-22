@@ -34,17 +34,18 @@ As an alternative to `X-Redmine-API-Key`, you can authenticate with Redmine cred
 | `get-time-entry-activities-tool` | List time entry activity types (Development, Testing, …). |
 | `get-users-tool` | List active Redmine users. **Requires admin API key.** Paginated. |
 | `get-project-members-tool` | List a project's members with user IDs and roles. Works with any key that can see the project. Paginated. |
+| `get-project-versions-tool` | List a project's milestones (Redmine target versions), including shared ones. Defaults to `open`, the only status issues can be assigned to. |
 
 ### Issues
 
 | Tool | Purpose |
 |------|---------|
-| `get-issue-tool` | Fetch full issue details, optionally with change history (`include_journals`). |
+| `get-issue-tool` | Fetch full issue details (including tracker and milestone) with change history. |
 | `get-assigned-issues-tool` | Issues assigned to a user. Filterable by status (`open`/`closed`/`all`), project, `updated_after`. |
 | `get-project-issues-tool` | Issues in a project. Filterable by status, assignee, `updated_after`. |
-| `create-issue-tool` | Create a new issue in a project. |
+| `create-issue-tool` | Create a new issue in a project, optionally with a tracker and milestone (`fixed_version_id`). |
 | `update-issue-status-tool` | Change an issue's status. |
-| `update-issue-tool` | Add a note (comment) to an issue and/or reassign it. Provide `notes`, `assigned_to_id`, or both. |
+| `update-issue-tool` | Add a note (comment) to an issue and/or change its assignee, tracker or milestone. Provide at least one of `notes`, `assigned_to_id`, `tracker_id`, `fixed_version_id`. |
 | `delete-issue-tool` | Permanently delete an issue. **Irreversible — always confirm with the user first.** |
 | `get-issue-relations-tool` | List an issue's relations with their relation IDs. |
 | `create-issue-relation-tool` | Relate two issues. `relation_type` reads as "`issue_id` blocks `issue_to_id`"; `delay` only for `precedes`/`follows`. |
@@ -67,9 +68,9 @@ Redmine tools require integer IDs, not names. Resolve them with discovery tools 
 
 | Before calling… | Call first… |
 |----------------|------------|
-| `create-issue-tool` | `get-projects-tool` → `get-trackers-tool` → `get-issue-priorities-tool` |
+| `create-issue-tool` | `get-projects-tool` → `get-trackers-tool` → `get-issue-priorities-tool` → `get-project-versions-tool` |
 | `update-issue-status-tool` | `get-issue-statuses-tool` |
-| `update-issue-tool` | `get-issue-tool` (confirm the issue and its current assignee) |
+| `update-issue-tool` | `get-issue-tool` (confirm the issue and its current values); `get-trackers-tool` / `get-project-versions-tool` when changing tracker or milestone |
 | `log-time-tool` (with activity) | `get-time-entry-activities-tool` |
 | any tool with `assigned_to_id` | `get-project-members-tool` (lists only people assignable in that project; `get-users-tool` needs an admin key) |
 | `create-issue-tool` with `assigned_to_id` | verify the assignee is a project member — see **Assignee validation** below |
@@ -88,6 +89,7 @@ get-projects-tool           → find project_id
 get-trackers-tool           → find tracker_id (optional)
 get-issue-priorities-tool   → find priority_id (optional)
 get-project-members-tool    → find assigned_to_id (optional)
+get-project-versions-tool   → find fixed_version_id (milestone, optional)
 create-issue-tool           → create with resolved IDs
 ```
 

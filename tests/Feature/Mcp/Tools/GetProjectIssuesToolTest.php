@@ -33,6 +33,24 @@ it('returns project issues', function (): void {
         ->toContain('Task B');
 });
 
+it("shows each issue's tracker and milestone", function (): void {
+    Http::fake([
+        'redmine.test/issues.json*' => Http::response([
+            'issues' => [
+                ['id' => 1, 'subject' => 'Task A', 'tracker' => ['id' => 2, 'name' => 'Feature'], 'fixed_version' => ['id' => 12, 'name' => '2.4 Release']],
+                ['id' => 2, 'subject' => 'Task B', 'tracker' => ['id' => 1, 'name' => 'Bug']],
+            ],
+            'total_count' => 2,
+        ], 200),
+    ]);
+
+    $response = (new GetProjectIssuesTool)->handle(new Request(['project_id' => 3]), new RedmineService);
+
+    expect($response->content()->toArray()['text'])
+        ->toContain('Tracker: Feature (#2) | Milestone: 2.4 Release (#12)')
+        ->toContain('Tracker: Bug (#1) | Milestone: None');
+});
+
 it('shows pagination hint when more issues exist', function (): void {
     Http::fake([
         'redmine.test/issues.json*' => Http::response([
