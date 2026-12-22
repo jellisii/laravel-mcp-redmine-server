@@ -49,6 +49,30 @@ it('passes tracker_id and priority_id to the api', function (): void {
     });
 });
 
+it('sets the milestone and reports the saved tracker and milestone', function (): void {
+    Http::fake([
+        'redmine.test/issues.json' => Http::response([
+            'issue' => [
+                'id' => 203,
+                'subject' => 'Release task',
+                'tracker' => ['id' => 2, 'name' => 'Feature'],
+                'fixed_version' => ['id' => 12, 'name' => '2.4 Release'],
+            ],
+        ], 201),
+    ]);
+
+    $response = (new CreateIssueTool)->handle(
+        new Request(['project_id' => 1, 'subject' => 'Release task', 'tracker_id' => 2, 'fixed_version_id' => 12]),
+        new RedmineService,
+    );
+
+    expect($response->content()->toArray()['text'])
+        ->toContain('Tracker: Feature (#2)')
+        ->toContain('Milestone: 2.4 Release (#12)');
+
+    Http::assertSent(fn ($req): bool => ($req->data()['issue']['fixed_version_id'] ?? null) === 12);
+});
+
 it('accepts priority_id outside the old hardcoded enum range', function (): void {
     Http::fake([
         'redmine.test/issues.json' => Http::response([

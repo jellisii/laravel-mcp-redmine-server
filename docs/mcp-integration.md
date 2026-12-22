@@ -179,14 +179,15 @@ The `mcp` service uses `REDMINE_BASE_URL=http://redmine:3000` to reach Redmine o
 | `get-time-entry-activities-tool` | Yes | List time entry activity types |
 | `get-users-tool` | Yes | List all active users with IDs (requires admin key) |
 | `get-project-members-tool` | Yes | Members of a project with user IDs and roles (no admin key needed) |
-| `get-issue-tool` | Yes | Full issue details + change history |
+| `get-project-versions-tool` | Yes | Milestones (Redmine target versions) available to a project |
+| `get-issue-tool` | Yes | Full issue details, tracker, milestone + change history |
 | `get-my-times-tool` | Yes | Time entries for a user in a date range |
 | `get-assigned-issues-tool` | Yes | Open issues assigned to a user |
 | `get-project-issues-tool` | Yes | Issues in a project with optional filters |
 | `log-time-tool` | No | Log work time on an issue |
 | `create-issue-tool` | No | Create a new issue |
 | `update-issue-status-tool` | No | Change issue status |
-| `update-issue-tool` | No | Add a note and/or reassign an issue |
+| `update-issue-tool` | No | Add a note and/or change an issue's assignee, tracker or milestone |
 | `get-issue-relations-tool` | Yes | Relations of an issue with relation IDs |
 | `create-issue-relation-tool` | No | Relate two issues (blocks, precedes, …) |
 | `delete-issue-relation-tool` | No | Remove a relation between two issues |
@@ -194,7 +195,7 @@ The `mcp` service uses `REDMINE_BASE_URL=http://redmine:3000` to reach Redmine o
 
 Call the reference tools before using IDs in mutating tools — Redmine instance IDs are not portable across installations.
 
-Redmine silently drops issue fields the acting user may not edit and still returns success. `update-issue-tool` re-reads the issue after saving and returns an error ("Assignment was NOT applied") when the saved assignee is not the one requested. The usual cause is a role whose **Edit issues** permission does not cover the issue's tracker (Administration → Roles and permissions → Trackers), or a workflow that makes Assignee read-only. Notes need only **Add notes**, so a note in the same call is still saved.
+Redmine silently drops issue fields the acting user may not edit and still returns success. `update-issue-tool` re-reads the issue after saving and returns an error (e.g. "Assignment was NOT applied", "Milestone change was NOT applied") when a saved assignee, tracker or milestone is not the one requested. The usual cause is a role whose **Edit issues** permission does not cover the issue's tracker (Administration → Roles and permissions → Trackers), or a workflow that makes the field read-only. Notes need only **Add notes**, so a note in the same call is still saved.
 
 When `redmine_user_id` is omitted from tools that need it, the server resolves the current user automatically via `/users/current.json` using the token from `X-Redmine-API-Key`. Falls back to `REDMINE_DEFAULT_USER_ID` if the endpoint returns 403.
 

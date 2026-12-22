@@ -132,8 +132,15 @@ final readonly class RedmineService extends AbstractHttpService
      * @throws ConnectionException
      * @throws RuntimeException
      */
-    public function createIssue(int $projectId, string $subject, string $description = '', ?int $assignedToId = null, ?int $priorityId = null, ?int $trackerId = null): array
-    {
+    public function createIssue(
+        int $projectId,
+        string $subject,
+        string $description = '',
+        ?int $assignedToId = null,
+        ?int $priorityId = null,
+        ?int $trackerId = null,
+        ?int $fixedVersionId = null,
+    ): array {
         $payload = [
             'issue' => array_filter([
                 'project_id' => $projectId,
@@ -142,6 +149,7 @@ final readonly class RedmineService extends AbstractHttpService
                 'assigned_to_id' => $assignedToId,
                 'priority_id' => $priorityId,
                 'tracker_id' => $trackerId,
+                'fixed_version_id' => $fixedVersionId,
             ], fn (string|int|null $v): bool => $v !== null && $v !== ''),
         ];
 
@@ -173,12 +181,19 @@ final readonly class RedmineService extends AbstractHttpService
      * @throws ConnectionException
      * @throws RuntimeException
      */
-    public function updateIssue(int $issueId, ?string $notes = null, ?int $assignedToId = null): array
-    {
+    public function updateIssue(
+        int $issueId,
+        ?string $notes = null,
+        ?int $assignedToId = null,
+        ?int $trackerId = null,
+        ?int $fixedVersionId = null,
+    ): array {
         $payload = [
             'issue' => array_filter([
                 'notes' => $notes,
                 'assigned_to_id' => $assignedToId,
+                'tracker_id' => $trackerId,
+                'fixed_version_id' => $fixedVersionId,
             ], fn (string|int|null $v): bool => $v !== null && $v !== ''),
         ];
 
@@ -304,6 +319,25 @@ final readonly class RedmineService extends AbstractHttpService
         $this->assertSuccessful(__FUNCTION__, $response);
 
         return $this->jsonList($response, 'trackers');
+    }
+
+    /**
+     * Versions (milestones) usable in a project, including versions shared
+     * with it by other projects. Redmine does not paginate this endpoint.
+     *
+     * @return list<array<string, mixed>>
+     *
+     * @throws ConnectionException
+     * @throws RuntimeException
+     */
+    public function getProjectVersions(int $projectId): array
+    {
+        $response = $this->get(sprintf('/projects/%d/versions.json', $projectId));
+
+        throw_if($response->status() === 404, RuntimeException::class, sprintf('getProjectVersions: Project #%d not found.', $projectId));
+        $this->assertSuccessful(__FUNCTION__, $response);
+
+        return $this->jsonList($response, 'versions');
     }
 
     /**

@@ -46,6 +46,85 @@ it('returns issue details without journals', function (): void {
         ->toContain('No changes recorded yet.');
 });
 
+it('shows the tracker and milestone with their ids', function (): void {
+    Http::fake([
+        'redmine.test/issues/11.json*' => Http::response([
+            'issue' => [
+                'id' => 11,
+                'subject' => 'Ship dark mode',
+                'project' => ['id' => 4, 'name' => 'App'],
+                'tracker' => ['id' => 2, 'name' => 'Feature'],
+                'fixed_version' => ['id' => 12, 'name' => '2.4 Release'],
+                'journals' => [],
+            ],
+        ], 200),
+    ]);
+
+    $response = (new GetIssueTool)->handle(new Request(['issue_id' => 11]), new RedmineService);
+
+    expect($response->content()->toArray()['text'])
+        ->toContain('Tracker:    Feature (#2)')
+        ->toContain('Milestone:  2.4 Release (#12)');
+});
+
+it('shows None when the issue has no milestone', function (): void {
+    Http::fake([
+        'redmine.test/issues/12.json*' => Http::response([
+            'issue' => [
+                'id' => 12,
+                'subject' => 'Unscheduled',
+                'tracker' => ['id' => 1, 'name' => 'Bug'],
+                'journals' => [],
+            ],
+        ], 200),
+    ]);
+
+    $response = (new GetIssueTool)->handle(new Request(['issue_id' => 12]), new RedmineService);
+
+    expect($response->content()->toArray()['text'])->toContain('Milestone:  None');
+});
+
+it('renders tracker and milestone changes by name', function (): void {
+    Http::fake([
+        'redmine.test/issues/13.json*' => Http::response([
+            'issue' => [
+                'id' => 13,
+                'subject' => 'Retargeted',
+                'project' => ['id' => 4, 'name' => 'App'],
+                'journals' => [
+                    [
+                        'user' => ['name' => 'Alice'],
+                        'created_on' => '2026-05-05T00:00:00Z',
+                        'notes' => '',
+                        'details' => [
+                            ['name' => 'tracker_id', 'old_value' => '1', 'new_value' => '2'],
+                            ['name' => 'fixed_version_id', 'old_value' => null, 'new_value' => '12'],
+                            ['name' => 'fixed_version_id', 'old_value' => '12', 'new_value' => '99'],
+                        ],
+                    ],
+                ],
+            ],
+        ], 200),
+        'redmine.test/issue_statuses.json' => Http::response(['issue_statuses' => []], 200),
+        'redmine.test/enumerations/issue_priorities.json' => Http::response(['issue_priorities' => []], 200),
+        'redmine.test/trackers.json' => Http::response(['trackers' => [
+            ['id' => 1, 'name' => 'Bug'],
+            ['id' => 2, 'name' => 'Feature'],
+        ]], 200),
+        'redmine.test/projects/4/versions.json' => Http::response(['versions' => [
+            ['id' => 12, 'name' => '2.4 Release'],
+        ]], 200),
+    ]);
+
+    $response = (new GetIssueTool)->handle(new Request(['issue_id' => 13]), new RedmineService);
+
+    expect($response->isError())->toBeFalse()
+        ->and($response->content()->toArray()['text'])
+        ->toContain('Tracker:       Bug  →  Feature')
+        ->toContain('Milestone:     —  →  2.4 Release')
+        ->toContain('Milestone:     2.4 Release  →  99');
+});
+
 it('renders journal change history with resolved names', function (): void {
     Http::fake([
         'redmine.test/issues/20.json*' => Http::response([
@@ -97,6 +176,10 @@ it('renders journal change history with resolved names', function (): void {
     // No assignee changes, so no user lookups of any kind.
     Http::assertNotSent(fn ($req): bool => str_contains((string) $req->url(), '/users'));
     Http::assertNotSent(fn ($req): bool => str_contains((string) $req->url(), '/memberships.json'));
+
+    // No tracker or milestone changes, so neither list is fetched.
+    Http::assertNotSent(fn ($req): bool => str_contains((string) $req->url(), 'trackers.json'));
+    Http::assertNotSent(fn ($req): bool => str_contains((string) $req->url(), 'versions.json'));
 });
 
 it('renders note-only journals without loading reference data', function (): void {

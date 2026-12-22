@@ -121,7 +121,79 @@ it('returns error when redmine ignores the assignment of an unassigned issue', f
         ->and($response->content()->toArray()['text'])->toContain('the assignee is still Unassigned');
 });
 
-it('requires notes or assigned_to_id', function (): void {
+it('changes the tracker and milestone', function (): void {
+    Http::fake([
+        'redmine.test/issues/42.json' => Http::sequence()
+            ->push(['issue' => ['id' => 42, 'subject' => 'Fix bug', 'tracker' => ['id' => 1, 'name' => 'Bug']]], 200)
+            ->push(null, 204)
+            ->push(['issue' => [
+                'id' => 42,
+                'subject' => 'Fix bug',
+                'tracker' => ['id' => 2, 'name' => 'Feature'],
+                'fixed_version' => ['id' => 12, 'name' => '2.4 Release'],
+            ]], 200),
+    ]);
+
+    $response = (new UpdateIssueTool)->handle(
+        new Request(['issue_id' => 42, 'tracker_id' => 2, 'fixed_version_id' => 12]),
+        new RedmineService,
+    );
+
+    expect($response->isError())->toBeFalse()
+        ->and($response->content()->toArray()['text'])
+        ->toContain('tracker:      Bug (#1)  →  Feature (#2)')
+        ->toContain('milestone:    None  →  2.4 Release (#12)')
+        ->not->toContain('Note added');
+
+    Http::assertSent(fn ($req): bool => $req->method() === 'PUT'
+        && $req->data() === ['issue' => ['tracker_id' => 2, 'fixed_version_id' => 12]]
+    );
+});
+
+it('reports when the issue already has the requested milestone', function (): void {
+    $issue = ['issue' => ['id' => 42, 'subject' => 'Fix bug', 'fixed_version' => ['id' => 12, 'name' => '2.4 Release']]];
+
+    Http::fake([
+        'redmine.test/issues/42.json' => Http::sequence()
+            ->push($issue, 200)
+            ->push(null, 204)
+            ->push($issue, 200),
+    ]);
+
+    $response = (new UpdateIssueTool)->handle(
+        new Request(['issue_id' => 42, 'fixed_version_id' => 12]),
+        new RedmineService,
+    );
+
+    expect($response->isError())->toBeFalse()
+        ->and($response->content()->toArray()['text'])->toContain('Milestone is already 2.4 Release (#12).');
+});
+
+it('returns error when redmine silently ignores the milestone change', function (): void {
+    $issue = ['issue' => ['id' => 42, 'subject' => 'Fix bug', 'tracker' => ['id' => 1, 'name' => 'Bug']]];
+
+    Http::fake([
+        'redmine.test/issues/42.json' => Http::sequence()
+            ->push($issue, 200)
+            ->push(null, 204)
+            ->push(['issue' => ['id' => 42, 'subject' => 'Fix bug', 'tracker' => ['id' => 2, 'name' => 'Feature']]], 200),
+    ]);
+
+    $response = (new UpdateIssueTool)->handle(
+        new Request(['issue_id' => 42, 'tracker_id' => 2, 'fixed_version_id' => 12, 'notes' => 'Retargeting']),
+        new RedmineService,
+    );
+
+    expect($response->isError())->toBeTrue()
+        ->and($response->content()->toArray()['text'])
+        ->toContain('tracker:      Bug (#1)  →  Feature (#2)')
+        ->toContain('Note added')
+        ->toContain('Milestone change was NOT applied: the milestone is still None.')
+        ->toContain('Edit issues')
+        ->not->toContain('Tracker change was NOT applied');
+});
+
+it('requires notes or a field to change', function (): void {
     Http::fake();
 
     expect(fn () => (new UpdateIssueTool)->handle(

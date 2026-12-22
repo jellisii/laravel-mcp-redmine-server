@@ -30,6 +30,22 @@ it('returns assigned issues', function (): void {
         ->and($response->content()->toArray()['text'])->toContain('#55');
 });
 
+it("shows each issue's tracker and milestone", function (): void {
+    Http::fake([
+        'redmine.test/issues.json*' => Http::response([
+            'issues' => [
+                ['id' => 55, 'subject' => 'Fix login', 'tracker' => ['id' => 1, 'name' => 'Bug'], 'fixed_version' => ['id' => 12, 'name' => '2.4 Release']],
+            ],
+            'total_count' => 1,
+        ], 200),
+    ]);
+
+    $response = (new GetAssignedIssuesTool)->handle(new Request(['redmine_user_id' => 5]), new RedmineService);
+
+    expect($response->content()->toArray()['text'])
+        ->toContain('Tracker: Bug (#1) | Milestone: 2.4 Release (#12)');
+});
+
 it('shows pagination hint when more issues exist', function (): void {
     Http::fake([
         'redmine.test/issues.json*' => Http::response([

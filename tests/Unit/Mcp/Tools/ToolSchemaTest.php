@@ -15,6 +15,7 @@ use App\Mcp\Tools\GetMyTimesTool;
 use App\Mcp\Tools\GetProjectIssuesTool;
 use App\Mcp\Tools\GetProjectMembersTool;
 use App\Mcp\Tools\GetProjectsTool;
+use App\Mcp\Tools\GetProjectVersionsTool;
 use App\Mcp\Tools\GetTimeEntryActivitiesTool;
 use App\Mcp\Tools\GetTrackersTool;
 use App\Mcp\Tools\GetUsersTool;
@@ -33,6 +34,7 @@ dataset('toolsWithSchema', [
     'UpdateIssueTool' => UpdateIssueTool::class,
     'GetProjectIssuesTool' => GetProjectIssuesTool::class,
     'GetProjectMembersTool' => GetProjectMembersTool::class,
+    'GetProjectVersionsTool' => GetProjectVersionsTool::class,
     'CheckUnloggedUsersTool' => CheckUnloggedUsersTool::class,
     'GetUsersTool' => GetUsersTool::class,
     'GetProjectsTool' => GetProjectsTool::class,

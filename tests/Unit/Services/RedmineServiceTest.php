@@ -182,6 +182,31 @@ it('omits unset fields when updating an issue', function (): void {
     Http::assertSent(fn ($req): bool => $req->data() === ['issue' => ['notes' => 'Just a comment']]);
 });
 
+it('sends tracker and milestone when updating an issue', function (): void {
+    Http::fake([
+        'redmine.test/issues/55.json' => Http::response(null, 204),
+    ]);
+
+    $this->service->updateIssue(55, trackerId: 2, fixedVersionId: 12);
+
+    Http::assertSent(fn ($req): bool => $req->data() === ['issue' => ['tracker_id' => 2, 'fixed_version_id' => 12]]);
+});
+
+it('sends the milestone when creating an issue', function (): void {
+    Http::fake([
+        'redmine.test/issues.json' => Http::response(['issue' => ['id' => 201]], 201),
+    ]);
+
+    $this->service->createIssue(1, 'Release task', trackerId: 2, fixedVersionId: 12);
+
+    Http::assertSent(fn ($req): bool => $req->data() === ['issue' => [
+        'project_id' => 1,
+        'subject' => 'Release task',
+        'tracker_id' => 2,
+        'fixed_version_id' => 12,
+    ]]);
+});
+
 it('throws when updating a non-existent issue', function (): void {
     Http::fake([
         'redmine.test/issues/9999.json' => Http::response(null, 404),
@@ -363,6 +388,29 @@ it('retrieves trackers', function (): void {
 
     expect($trackers)->toHaveCount(2)
         ->and($trackers[0]['name'])->toBe('Bug');
+});
+
+it('retrieves project versions', function (): void {
+    Http::fake([
+        'redmine.test/projects/4/versions.json' => Http::response([
+            'versions' => [['id' => 12, 'name' => '2.4 Release', 'status' => 'open']],
+            'total_count' => 1,
+        ], 200),
+    ]);
+
+    $versions = $this->service->getProjectVersions(4);
+
+    expect($versions)->toHaveCount(1)
+        ->and($versions[0]['name'])->toBe('2.4 Release');
+});
+
+it('throws when listing versions of a non-existent project', function (): void {
+    Http::fake([
+        'redmine.test/projects/999/versions.json' => Http::response(null, 404),
+    ]);
+
+    expect(fn () => $this->service->getProjectVersions(999))
+        ->toThrow(RuntimeException::class, 'Project #999 not found');
 });
 
 it('returns empty items when json list key is not an array', function (): void {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Mcp\Concerns\CastsApiData;
 use App\Mcp\Concerns\FetchesRedminePages;
+use App\Mcp\Concerns\FormatsIssueReferences;
 use App\Services\RedmineService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -15,12 +15,12 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use RuntimeException;
 
-#[Description('Get full details of a Redmine issue including its change history (journals).')]
+#[Description('Get full details of a Redmine issue, including its tracker, milestone (target version) and change history (journals).')]
 #[IsReadOnly]
 final class GetIssueTool extends Tool
 {
-    use CastsApiData;
     use FetchesRedminePages;
+    use FormatsIssueReferences;
 
     public function handle(Request $request, RedmineService $redmine): Response
     {
@@ -35,6 +35,8 @@ final class GetIssueTool extends Tool
                 sprintf('Issue #%d: %s', $this->intOf($issue['id']), $this->strOf($issue['subject'] ?? '')),
                 '',
                 sprintf('Project:    %s', $this->strOf(data_get($issue, 'project.name'), '—')),
+                sprintf('Tracker:    %s', $this->referenceLabel($issue, 'tracker', '—')),
+                sprintf('Milestone:  %s', $this->referenceLabel($issue, 'fixed_version', 'None')),
                 sprintf('Status:     %s', $this->strOf(data_get($issue, 'status.name'), '—')),
                 sprintf('Priority:   %s', $this->strOf(data_get($issue, 'priority.name'), '—')),
                 sprintf('Assigned:   %s', $this->strOf(data_get($issue, 'assigned_to.name'), 'Unassigned')),
@@ -63,6 +65,9 @@ final class GetIssueTool extends Tool
                 $statuses = [];
                 $priorities = [];
                 $users = [];
+                $trackers = [];
+                $milestones = [];
+                $projectId = $this->intOf(data_get($issue, 'project.id'));
 
                 if ($hasJournalDetails) {
                     /** @var array<int, string> $statuses */
@@ -71,13 +76,21 @@ final class GetIssueTool extends Tool
                     /** @var array<int, string> $priorities */
                     $priorities = array_column($redmine->getIssuePriorities(), 'name', 'id');
 
-                    $projectId = $this->intOf(data_get($issue, 'project.id'));
-
                     $users = $this->resolveUserNames(
                         $redmine,
                         $projectId > 0 ? $projectId : null,
                         $this->assigneeIdsIn($journals),
                     );
+                }
+
+                if ($this->journalsChange($journals, 'tracker_id')) {
+                    /** @var array<int, string> $trackers */
+                    $trackers = array_column($redmine->getTrackers(), 'name', 'id');
+                }
+
+                if ($projectId > 0 && $this->journalsChange($journals, 'fixed_version_id')) {
+                    /** @var array<int, string> $milestones */
+                    $milestones = array_column($redmine->getProjectVersions($projectId), 'name', 'id');
                 }
 
                 $lines[] = '';
@@ -107,6 +120,8 @@ final class GetIssueTool extends Tool
                             'status_id' => ['Status', $statuses[(int) $old] ?? $old, $statuses[(int) $new] ?? $new],
                             'priority_id' => ['Priority', $priorities[(int) $old] ?? $old, $priorities[(int) $new] ?? $new],
                             'assigned_to_id' => ['Assigned to', $this->userLabel($users, $old), $this->userLabel($users, $new)],
+                            'tracker_id' => ['Tracker', $trackers[(int) $old] ?? $old, $trackers[(int) $new] ?? $new],
+                            'fixed_version_id' => ['Milestone', $milestones[(int) $old] ?? $old, $milestones[(int) $new] ?? $new],
                             'done_ratio' => ['Done', $old.'%', $new.'%'],
                             'subject' => ['Subject', $old, $new],
                             'description' => ['Description', mb_substr($old, 0, 30).'…', mb_substr($new, 0, 30).'…'],
@@ -142,6 +157,27 @@ final class GetIssueTool extends Tool
                 ->description('Redmine issue number')
                 ->required(),
         ];
+    }
+
+    /**
+     * Whether any journal entry changed the given issue field, such as "tracker_id".
+     *
+     * @param  list<array<string, mixed>>  $journals
+     */
+    private function journalsChange(array $journals, string $field): bool
+    {
+        foreach ($journals as $journal) {
+            /** @var list<array<string, mixed>> $details */
+            $details = is_array($journal['details'] ?? null) ? $journal['details'] : [];
+
+            foreach ($details as $detail) {
+                if (($detail['name'] ?? null) === $field) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
