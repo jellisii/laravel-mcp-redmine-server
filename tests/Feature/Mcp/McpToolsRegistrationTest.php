@@ -113,7 +113,8 @@ it('omits admin-only tools from tools list for non-admin api keys', function ():
         ->and($toolNames)->not->toContain('check-unlogged-users-tool')
         ->and($toolNames)->toContain('get-project-members-tool')
         ->and($toolNames)->toContain('get-attachment-tool')
-        ->and($toolNames)->toHaveCount(21);
+        ->and($toolNames)->toContain('search-issues-tool')
+        ->and($toolNames)->toHaveCount(22);
 });
 
 it('includes admin-only tools in tools list for admin api keys', function (): void {
@@ -153,5 +154,5 @@ it('includes admin-only tools in tools list for admin api keys', function (): vo
 
     expect($toolNames)->toContain('get-users-tool')
         ->and($toolNames)->toContain('check-unlogged-users-tool')
-        ->and($toolNames)->toHaveCount(23);
+        ->and($toolNames)->toHaveCount(24);
 });

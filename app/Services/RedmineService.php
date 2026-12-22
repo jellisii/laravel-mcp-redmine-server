@@ -241,6 +241,40 @@ final readonly class RedmineService extends AbstractHttpService
     }
 
     /**
+     * Finds issues whose subject contains the given text, in one project or in
+     * every project the API key can see.
+     *
+     * @param  array{project_id?: int|null, status?: string, limit?: int, offset?: int}  $filters
+     * @return array{items: list<array<string, mixed>>, total: int}
+     *
+     * @throws ConnectionException
+     * @throws RuntimeException
+     */
+    public function searchIssues(string $subject, array $filters = []): array
+    {
+        $status = $filters['status'] ?? 'all';
+
+        $params = [
+            'subject' => '~'.$subject,
+            'status_id' => $status === 'all' ? '*' : $status,
+            'limit' => $filters['limit'] ?? 25,
+            'offset' => $filters['offset'] ?? 0,
+        ];
+
+        if (isset($filters['project_id'])) {
+            $params['project_id'] = $filters['project_id'];
+        }
+
+        $response = $this->get('/issues.json', $params);
+        $this->assertSuccessful(__FUNCTION__, $response);
+
+        $items = $this->jsonList($response, 'issues');
+        $rawTotal = $response->json('total_count');
+
+        return ['items' => $items, 'total' => is_int($rawTotal) ? $rawTotal : count($items)];
+    }
+
+    /**
      * @return array{items: list<array<string, mixed>>, total: int}
      *
      * @throws ConnectionException
