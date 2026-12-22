@@ -11,6 +11,7 @@ use App\Mcp\Tools\DeleteIssueRelationTool;
 use App\Mcp\Tools\DeleteIssueTool;
 use App\Mcp\Tools\DeleteTimeEntryTool;
 use App\Mcp\Tools\GetAssignedIssuesTool;
+use App\Mcp\Tools\GetAttachmentTool;
 use App\Mcp\Tools\GetIssuePrioritiesTool;
 use App\Mcp\Tools\GetIssueRelationsTool;
 use App\Mcp\Tools\GetIssueStatusesTool;
@@ -58,6 +59,7 @@ final class RedmineServer extends Server
         GetProjectMembersTool::class,
         GetProjectVersionsTool::class,
         GetIssueTool::class,
+        GetAttachmentTool::class,
         GetIssueRelationsTool::class,
         LogTimeTool::class,
         GetMyTimesTool::class,

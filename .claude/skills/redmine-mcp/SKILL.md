@@ -40,7 +40,8 @@ As an alternative to `X-Redmine-API-Key`, you can authenticate with Redmine cred
 
 | Tool | Purpose |
 |------|---------|
-| `get-issue-tool` | Fetch full issue details (including tracker and milestone) with change history. |
+| `get-issue-tool` | Fetch full issue details (including tracker, milestone and attached files) with change history. |
+| `get-attachment-tool` | Read one attached file by its attachment ID. Text files and PNG/JPEG/GIF/WebP images only, up to 3.75 MB. Long text is paged via `offset`. Attachments may hold sensitive data, so fetch only what the task needs. |
 | `get-assigned-issues-tool` | Issues assigned to a user. Filterable by status (`open`/`closed`/`all`), project, `updated_after`. |
 | `get-project-issues-tool` | Issues in a project. Filterable by status, assignee, `updated_after`. |
 | `create-issue-tool` | Create a new issue in a project, optionally with a tracker and milestone (`fixed_version_id`). |
@@ -74,6 +75,7 @@ Redmine tools require integer IDs, not names. Resolve them with discovery tools 
 | `log-time-tool` (with activity) | `get-time-entry-activities-tool` |
 | any tool with `assigned_to_id` | `get-project-members-tool` (lists only people assignable in that project; `get-users-tool` needs an admin key) |
 | `create-issue-tool` with `assigned_to_id` | verify the assignee is a project member — see **Assignee validation** below |
+| `get-attachment-tool` | `get-issue-tool` (find the attachment ID) |
 | `delete-issue-tool` | `get-issue-tool` (confirm the issue exists and user approves deletion) |
 | `delete-time-entry-tool` | `get-my-times-tool` (find the entry ID and get user approval before deleting) |
 | `delete-issue-relation-tool` | `get-issue-relations-tool` (find the relation ID and get user approval before deleting) |

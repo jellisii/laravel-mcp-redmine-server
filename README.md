@@ -215,7 +215,8 @@ All tools that accept `redmine_user_id` resolve it automatically when omitted: f
 | `get-users-tool` | Yes | List active users (requires admin key) |
 | `get-project-members-tool` | Yes | Members of a project with user IDs and roles (no admin key needed) |
 | `get-project-versions-tool` | Yes | Milestones (Redmine target versions) available to a project |
-| `get-issue-tool` | Yes | Full issue details, tracker, milestone + change history |
+| `get-issue-tool` | Yes | Full issue details, tracker, milestone, attached files + change history |
+| `get-attachment-tool` | Yes | Contents of an attached text file or image |
 | `get-my-times-tool` | Yes | Time entries for a user in a date range |
 | `get-assigned-issues-tool` | Yes | Open issues assigned to a user |
 | `get-project-issues-tool` | Yes | Issues in a project with filters |
@@ -257,6 +258,15 @@ List tools that return more than one page include a pagination hint in the respo
 |---|---|---|---|
 | `project_id` | integer | Yes | Redmine project ID |
 | `status` | string | No | `open` / `locked` / `closed` / `all` (default: `open`, the only status issues can be assigned to) |
+
+#### `get-attachment-tool`
+
+Reads text files and PNG, JPEG, GIF or WebP images up to 3.75 MB. Other types, such as PDF and Office files, return an error.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `attachment_id` | integer | Yes | Attachment ID from `get-issue-tool` (not an issue number) |
+| `offset` | integer | No | Text files only: characters to skip (default: 0). Each call returns up to 50,000 |
 
 #### `get-projects-tool`
 

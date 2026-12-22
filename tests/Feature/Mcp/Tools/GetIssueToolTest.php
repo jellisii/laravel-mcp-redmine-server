@@ -125,6 +125,35 @@ it('renders tracker and milestone changes by name', function (): void {
         ->toContain('Milestone:     2.4 Release  →  99');
 });
 
+it('lists attachments with their ids, types and sizes', function (): void {
+    Http::fake([
+        'redmine.test/issues/11.json*' => Http::response([
+            'issue' => [
+                'id' => 11,
+                'subject' => 'Import fails',
+                'attachments' => [
+                    ['id' => 71, 'filename' => 'rows.csv', 'filesize' => 2048, 'content_type' => 'text/csv', 'description' => 'Failing rows'],
+                    ['id' => 72, 'filename' => 'import.log', 'filesize' => 10, 'content_type' => null, 'description' => ''],
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $response = (new GetIssueTool)->handle(new Request(['issue_id' => 11]), new RedmineService);
+
+    $expectedAttachments = <<<'TEXT'
+        Attachments:
+          #71  rows.csv (text/csv, 2 KB) — Failing rows
+          #72  import.log (unknown type, 10 B)
+
+        TEXT;
+
+    expect($response->isError())->toBeFalse()
+        ->and($response->content()->toArray()['text'])->toContain($expectedAttachments);
+
+    Http::assertSent(fn ($request): bool => $request['include'] === 'journals,attachments');
+});
+
 it('renders journal change history with resolved names', function (): void {
     Http::fake([
         'redmine.test/issues/20.json*' => Http::response([
