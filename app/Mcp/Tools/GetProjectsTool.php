@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use RuntimeException;
 
-#[Description('List all Redmine projects. Use this to resolve a project name or identifier to its numeric ID before calling other tools.')]
+#[Description('List all Redmine projects with their homepage and custom fields. Use this to resolve a project name or identifier to its numeric ID before calling other tools.')]
 #[IsReadOnly]
 final class GetProjectsTool extends Tool
 {
@@ -47,12 +47,7 @@ final class GetProjectsTool extends Tool
             $lines = [$header."\n"];
 
             foreach ($projects as $project) {
-                $lines[] = sprintf(
-                    '• #%d  %-20s  %s',
-                    $this->intOf($project['id']),
-                    $this->strOf($project['identifier'] ?? ''),
-                    $this->strOf($project['name'] ?? ''),
-                );
+                $lines[] = $this->formatProject($project);
             }
 
             return Response::text(implode("\n", $lines));
@@ -74,5 +69,55 @@ final class GetProjectsTool extends Tool
                 ->description('Number of projects to return (1–100). Defaults to 100.')
                 ->default(100),
         ];
+    }
+
+    /**
+     * Formats one project as "• #<id>  <identifier>  <name>", followed by an
+     * indented line for its homepage and one for each custom field.
+     *
+     * @param  array<string, mixed>  $project
+     */
+    private function formatProject(array $project): string
+    {
+        $lines = [
+            sprintf(
+                '• #%d  %-20s  %s',
+                $this->intOf($project['id']),
+                $this->strOf($project['identifier'] ?? ''),
+                $this->strOf($project['name'] ?? ''),
+            ),
+            '    Homepage: '.$this->valueLabel($project['homepage'] ?? null),
+        ];
+
+        $customFields = $project['custom_fields'] ?? null;
+
+        if (! is_array($customFields)) {
+            return implode("\n", $lines);
+        }
+
+        foreach ($customFields as $customField) {
+            $lines[] = sprintf(
+                '    %s: %s',
+                $this->strOf(data_get($customField, 'name')),
+                $this->valueLabel(data_get($customField, 'value')),
+            );
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Returns the value as text. Redmine sends multi-select custom fields as a
+     * list, which is joined with commas. Blank values become "(not set)".
+     */
+    private function valueLabel(mixed $value): string
+    {
+        if (is_array($value)) {
+            $value = implode(', ', array_map($this->strOf(...), $value));
+        }
+
+        $label = $this->strOf($value);
+
+        return $label === '' ? '(not set)' : $label;
     }
 }

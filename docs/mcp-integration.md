@@ -172,7 +172,7 @@ The `mcp` service uses `REDMINE_BASE_URL=http://redmine:3000` to reach Redmine o
 
 | Tool | Read-only | Description |
 |---|---|---|
-| `get-projects-tool` | Yes | List all projects with IDs |
+| `get-projects-tool` | Yes | List all projects with IDs, homepage, and custom fields |
 | `get-trackers-tool` | Yes | List issue trackers (Bug, Feature, etc.) |
 | `get-issue-statuses-tool` | Yes | List issue statuses with closed flag |
 | `get-issue-priorities-tool` | Yes | List issue priorities with default flag |

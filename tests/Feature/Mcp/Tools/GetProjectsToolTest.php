@@ -33,6 +33,45 @@ it('lists projects with id, identifier and name', function (): void {
         ->and($text)->toContain('#2');
 });
 
+it("lists each project's homepage and custom fields", function (): void {
+    Http::fake([
+        'redmine.test/projects.json*' => Http::response([
+            'projects' => [
+                [
+                    'id' => 1,
+                    'identifier' => 'backend-api',
+                    'name' => 'Backend API',
+                    'homepage' => 'https://backend.test',
+                    'custom_fields' => [
+                        ['id' => 10, 'name' => 'Client', 'value' => 'Acme'],
+                        ['id' => 11, 'name' => 'Platforms', 'multiple' => true, 'value' => ['Linux', 'macOS']],
+                        ['id' => 12, 'name' => 'Region', 'value' => ''],
+                        ['id' => 13, 'name' => 'Tags', 'multiple' => true, 'value' => []],
+                    ],
+                ],
+                ['id' => 2, 'identifier' => 'mobile-app', 'name' => 'Mobile App', 'homepage' => ''],
+            ],
+            'total_count' => 2,
+        ], 200),
+    ]);
+
+    $response = (new GetProjectsTool)->handle(new Request([]), new RedmineService);
+
+    $expectedProjects = <<<'TEXT'
+        • #1  backend-api           Backend API
+            Homepage: https://backend.test
+            Client: Acme
+            Platforms: Linux, macOS
+            Region: (not set)
+            Tags: (not set)
+        • #2  mobile-app            Mobile App
+            Homepage: (not set)
+        TEXT;
+
+    expect($response->isError())->toBeFalse()
+        ->and($response->content()->toArray()['text'])->toEndWith($expectedProjects);
+});
+
 it('shows pagination hint when more projects exist', function (): void {
     Http::fake([
         'redmine.test/projects.json*' => Http::response([
