@@ -185,6 +185,7 @@ The `mcp` service uses `REDMINE_BASE_URL=http://redmine:3000` to reach Redmine o
 | `get-my-times-tool` | Yes | Time entries for a user in a date range |
 | `get-assigned-issues-tool` | Yes | Open issues assigned to a user |
 | `get-project-issues-tool` | Yes | Issues in a project with optional filters |
+| `search-issues-tool` | Yes | Search issues by subject across all visible projects |
 | `log-time-tool` | No | Log work time on an issue |
 | `create-issue-tool` | No | Create a new issue |
 | `update-issue-status-tool` | No | Change issue status |
@@ -212,6 +213,7 @@ Redmine list endpoints return at most 100 records per request. Tools that expose
 | `get-my-times-tool` | 100 | `offset`, `limit` |
 | `get-assigned-issues-tool` | 25 | `offset`, `limit` |
 | `get-project-issues-tool` | 25 | `offset`, `limit` |
+| `search-issues-tool` | 25 | `offset`, `limit` |
 
 `check-unlogged-users-tool` does **not** accept pagination params — it fetches all users and all time entries for the date internally to produce a complete diff.
 

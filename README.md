@@ -220,6 +220,7 @@ All tools that accept `redmine_user_id` resolve it automatically when omitted: f
 | `get-my-times-tool` | Yes | Time entries for a user in a date range |
 | `get-assigned-issues-tool` | Yes | Open issues assigned to a user |
 | `get-project-issues-tool` | Yes | Issues in a project with filters |
+| `search-issues-tool` | Yes | Search issues by subject across all visible projects |
 | `check-unlogged-users-tool` | Yes | Users with no time entries on a date |
 | `log-time-tool` | No | Log work time on an issue |
 | `create-issue-tool` | No | Create a new issue |
@@ -379,6 +380,16 @@ At least one of `notes`, `assigned_to_id`, `tracker_id` or `fixed_version_id` is
 | `status` | string | No | `open` / `closed` / `all` (default: `open`) |
 | `assigned_to_id` | integer | No | Filter by assignee |
 | `updated_after` | string | No | `YYYY-MM-DD` — only issues updated on or after this date |
+| `offset` | integer | No | Number of issues to skip (default: 0) |
+| `limit` | integer | No | 1–100 (default: 25) |
+
+#### `search-issues-tool`
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `subject` | string | Yes | Text to look for in the issue subject. Cannot contain `\|`. |
+| `project_id` | integer | No | Search only this project (default: every project the API key can see) |
+| `status` | string | No | `open` / `closed` / `all` (default: `all`) |
 | `offset` | integer | No | Number of issues to skip (default: 0) |
 | `limit` | integer | No | 1–100 (default: 25) |
 

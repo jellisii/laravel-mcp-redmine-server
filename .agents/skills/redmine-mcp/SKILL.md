@@ -44,6 +44,7 @@ As an alternative to `X-Redmine-API-Key`, you can authenticate with Redmine cred
 | `get-attachment-tool` | Read one attached file by its attachment ID. Text files and PNG/JPEG/GIF/WebP images only, up to 3.75 MB. Long text is paged via `offset`. Attachments may hold sensitive data, so fetch only what the task needs. |
 | `get-assigned-issues-tool` | Issues assigned to a user. Filterable by status (`open`/`closed`/`all`), project, `updated_after`. |
 | `get-project-issues-tool` | Issues in a project. Filterable by status, assignee, `updated_after`. |
+| `search-issues-tool` | Find issues by subject text across all visible projects, or one project. Searches open and closed issues by default. |
 | `create-issue-tool` | Create a new issue in a project, optionally with a tracker and milestone (`fixed_version_id`). |
 | `update-issue-status-tool` | Change an issue's status. |
 | `update-issue-tool` | Add a note (comment) to an issue and/or change its assignee, tracker or milestone. Provide at least one of `notes`, `assigned_to_id`, `tracker_id`, `fixed_version_id`. |

@@ -25,6 +25,7 @@ use App\Mcp\Tools\GetTimeEntryActivitiesTool;
 use App\Mcp\Tools\GetTrackersTool;
 use App\Mcp\Tools\GetUsersTool;
 use App\Mcp\Tools\LogTimeTool;
+use App\Mcp\Tools\SearchIssuesTool;
 use App\Mcp\Tools\UpdateIssueStatusTool;
 use App\Mcp\Tools\UpdateIssueTool;
 use App\Services\RedmineRequestLog;
@@ -72,6 +73,7 @@ final class RedmineServer extends Server
         CreateIssueRelationTool::class,
         DeleteIssueRelationTool::class,
         GetProjectIssuesTool::class,
+        SearchIssuesTool::class,
         CheckUnloggedUsersTool::class,
     ];
 
